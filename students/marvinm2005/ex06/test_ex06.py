@@ -3,6 +3,7 @@ from ex06 import (
     BALL,
     BLOCK,
     PADDLE,
+    EMPTY,
     PROGRAM_FILE,
     RUNNING_TOTAL,
     TINY_GAME,
@@ -230,3 +231,16 @@ def test_autopilot_follows_ball():
     assert Autopilot().choose(game) == -1
     game.ball = (3, 4)
     assert Autopilot().choose(game) == 0
+
+
+# --- TEST 3 --- (Review)
+
+
+def test_ball_moves_to_new_position():
+    game = ex06.Game()
+
+    game.update([5, 5, BALL])
+    game.update([5, 5, EMPTY, 6, 5, BALL])
+    assert game.ball == (6, 5)
+    assert game.count(BALL) == 1
+    assert game.tiles[(5, 5)] == ex06.EMPTY
