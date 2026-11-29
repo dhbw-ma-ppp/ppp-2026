@@ -164,9 +164,9 @@ if __name__ == "__main__":
 
     print(
         "4: average hot days from 1951-1980:",
-        int(hot.loc[1951:1980].mean()),
+        (hot.loc[1951:1980].mean()).round(2),
         "average hot days from 1996-2025:",
-        int(hot.loc[1996:2025].mean()),
+        (hot.loc[1996:2025].mean()).round(2),
     )
 
     rain_month = monthly_rain(weather, 1951, 2025)

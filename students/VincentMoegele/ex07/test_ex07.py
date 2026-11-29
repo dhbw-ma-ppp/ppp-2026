@@ -165,3 +165,13 @@ def test_model_table_with_date_feature():
 
     assert baseline == {"never": 0.5, "same": 0.5}
     assert [test_score for _, _, test_score in rows] == [0.5, 0.5]
+
+
+def test_hot_days_with_None():
+    weather = pd.DataFrame(
+        {
+            "year": [2000, 2001],
+            "max_temp": [None, 35.0],
+        }
+    )
+    assert hot_days(weather).to_dict() == {2001: 1}
