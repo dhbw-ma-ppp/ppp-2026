@@ -50,9 +50,7 @@ def missing_per_year(weather: pd.DataFrame, column: str) -> pd.Series:
     """For every year in `weather`: on how many days `column` is missing (NaN)."""
     if column not in weather.keys():
         raise ValueError(f"unknown column {column}")
-    output = weather.copy()
-    output["missing_" + column] = weather[column].isna().astype(int)
-    return output.groupby("year").sum()["missing_" + column]
+    return weather[column].isna().groupby(weather["year"]).sum()
 
 
 def hot_days(weather: pd.DataFrame, threshold: int = 30.0) -> pd.Series:
@@ -60,9 +58,7 @@ def hot_days(weather: pd.DataFrame, threshold: int = 30.0) -> pd.Series:
 
     A year with no such day has 0; a year without any max_temp isn't in the result.
     """
-    output = weather.copy()[["year", "max_temp"]].dropna()
-    output["hot_day"] = (output["max_temp"] >= threshold).astype(int)
-    return output.groupby("year").sum()["hot_day"]
+    return (weather["max_temp"].dropna() >= threshold).groupby(weather["year"]).sum()
 
 
 # ---------------------------------------------------------------- Part 2 (at home)
@@ -71,8 +67,7 @@ def hot_days(weather: pd.DataFrame, threshold: int = 30.0) -> pd.Series:
 def monthly_rain(weather: pd.DataFrame, first_year: int, last_year: int) -> pd.Series:
     """The average total rain of each month (1 to 12), over the years first_year..last_year."""
     return (
-        weather.loc[first_year <= weather["year"]]
-        .loc[weather["year"] <= last_year]
+        weather[first_year <= weather["year"]][weather["year"] <= last_year]
         .groupby(["year", "month"])
         .sum()
         .groupby("month")
