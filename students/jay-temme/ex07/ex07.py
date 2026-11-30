@@ -53,7 +53,7 @@ def missing_per_year(weather: pd.DataFrame, column: str) -> pd.Series:
     return weather[column].isna().groupby(weather["year"]).sum()
 
 
-def hot_days(weather: pd.DataFrame, threshold: int = 30.0) -> pd.Series:
+def hot_days(weather: pd.DataFrame, threshold: float = 30.0) -> pd.Series:
     """For every year with at least one known max_temp: how many days reached `threshold`.
 
     A year with no such day has 0; a year without any max_temp isn't in the result.
