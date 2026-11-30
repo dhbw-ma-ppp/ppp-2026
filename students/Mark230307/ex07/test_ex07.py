@@ -163,3 +163,16 @@ def test_monthly_rain_no_years_wanted():
     )
     result = monthly_rain(weather, 2010, 2015)
     assert result.empty
+
+
+def test_montly_for_no_values():
+    weather = pd.DataFrame(
+        {
+            "year": [2001, 2001, 2001, 2002, 2002],
+            "month": [1, 1, 2, 1, 2],
+            "rain": [float("nan"), float("nan"), float("nan"), float("nan"), float("nan")],
+        }
+    )
+    result = monthly_rain(weather, 2001, 2002)
+    assert set(result.index) == {1, 2}
+    assert result.isna().all()
