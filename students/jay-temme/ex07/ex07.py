@@ -67,10 +67,9 @@ def hot_days(weather: pd.DataFrame, threshold: float = 30.0) -> pd.Series:
 def monthly_rain(weather: pd.DataFrame, first_year: int, last_year: int) -> pd.Series:
     """The average total rain of each month (1 to 12), over the years first_year..last_year."""
     return (
-        weather.loc[first_year <= weather["year"]]
-        .loc[weather["year"] <= last_year]
-        .groupby(["year", "month"])
+        weather.groupby(["year", "month"])
         .sum()
+        .loc[first_year:last_year]
         .groupby("month")
         .mean()["rain"]
     )
@@ -79,6 +78,9 @@ def monthly_rain(weather: pd.DataFrame, first_year: int, last_year: int) -> pd.S
 def plot_hot_days(weather: pd.DataFrame, path: Path):
     """Save a bar chart of hot days (30 °C or more) per year as a picture at `path`."""
     plt.bar(hot_days(weather).index, hot_days(weather).values)
+    plt.xlabel("Year")
+    plt.ylabel("Number of hot days")
+    plt.title("Number of hot days per year")
     plt.savefig(path)
     plt.close()
 
