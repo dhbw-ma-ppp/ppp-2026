@@ -67,7 +67,8 @@ def hot_days(weather: pd.DataFrame, threshold: float = 30.0) -> pd.Series:
 def monthly_rain(weather: pd.DataFrame, first_year: int, last_year: int) -> pd.Series:
     """The average total rain of each month (1 to 12), over the years first_year..last_year."""
     return (
-        weather[first_year <= weather["year"]][weather["year"] <= last_year]
+        weather.loc[first_year <= weather["year"]]
+        .loc[weather["year"] <= last_year]
         .groupby(["year", "month"])
         .sum()
         .groupby("month")
