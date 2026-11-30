@@ -38,22 +38,10 @@ def load_weather(path: Path) -> pd.DataFrame:
         path,
         sep=";",
         na_values=[-999],
-        skiprows=1,
-        header=None,
-        usecols=[1, 6, 8, 10, 12, 13, 14, 15, 16],
-        names=[
-            "date",
-            "rain",
-            "sunshine",
-            "clouds",
-            "pressure",
-            "mean_temp",
-            "humidity",
-            "max_temp",
-            "min_temp",
-        ],
-    )[list(COLUMNS.values())]
-    weather["year"] = weather["date"] // 10000
+        skipinitialspace=True,
+        usecols=COLUMNS.keys(),
+    )[COLUMNS.keys()].rename(columns=COLUMNS)
+    weather["year"] = weather["date"] // 10_000
     weather["month"] = (weather["date"] // 100) % 100
     return weather
 
@@ -178,19 +166,21 @@ if __name__ == "__main__":
 
     missing_max_temp = missing_per_year(weather, "max_temp")
     missing_max_temp = missing_max_temp.loc[missing_max_temp > 300]
-    missing_mean_temp = missing_per_year(weather, "mean_temp")
-    missing_mean_temp = missing_mean_temp.loc[missing_mean_temp > 300]
+    mean_temp = (
+        weather.loc[weather["year"].isin(missing_max_temp.index)]
+        .groupby("year")["mean_temp"]
+        .mean()
+    )
     print(
         f"2:"
-        f"\t`max_temp` was missing on almost every day of the year{'' if missing_max_temp.size == 1 else 's'} {missing_max_temp.keys().to_numpy()} while `mean_temp` is missing from {missing_mean_temp.keys().to_numpy()}.\n"
-        f"\tThis tells us that the weather station was not recording the maximum temperature until {missing_max_temp.keys().to_numpy().max() + 1}.\n"
+        f"\t'max_temp' was missing on almost every day of the years {missing_max_temp.keys().to_numpy()}.\n"
+        f"\tThe average 'mean_temp's in those years were {mean_temp.values.round(2)}.\n"
     )
 
     hot_days_series = hot_days(weather)
     hot_years = hot_days_series.loc[hot_days_series == hot_days_series.max()].index.to_numpy()
     print(
-        f"3:"
-        f"\tThe year{'' if hot_years.size == 1 else 's'} {hot_years} had the most hot days with {hot_days_series.max()} hot days.\n"
+        f"3:\tThe years {hot_years} had the most hot days with {hot_days_series.max()} hot days.\n"
     )
 
     hot_days_1951__ = hot_days_series.loc[1951 <= hot_days_series.keys()]
@@ -199,8 +189,8 @@ if __name__ == "__main__":
     avg_hot_days_1996_2025 = hot_days_1990__.loc[hot_days_1990__.keys() <= 2025].mean()
     print(
         f"4:"
-        f"\tThere {'was' if avg_hot_days_1951_1980 == 1 else 'were'} {avg_hot_days_1951_1980} hot day{'' if avg_hot_days_1951_1980 == 1 else 's'} between 1951 and 1980.\n"
-        f"\tThere {'was' if avg_hot_days_1996_2025 == 1 else 'were'} {avg_hot_days_1996_2025} hot day{'' if avg_hot_days_1996_2025 == 1 else 's'} between 1996 and 2025.\n"
+        f"\tThere were {avg_hot_days_1951_1980} hot days between 1951 and 1980.\n"
+        f"\tThere were {avg_hot_days_1996_2025} hot days between 1996 and 2025.\n"
     )
 
     monthly_rain_s = monthly_rain(weather, 2000, 2020)
