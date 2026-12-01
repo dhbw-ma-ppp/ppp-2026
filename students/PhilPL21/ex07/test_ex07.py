@@ -163,3 +163,16 @@ def test_split_by_year_without_test_data():
     assert len(train) == 3
     assert test.empty
     assert list(train["year"]) == [2010, 2012, 2015]
+
+
+def test_monthly_rain_missing_values():
+    weather = pd.DataFrame(
+        {
+            "year": [2001, 2001, 2001],
+            "month": [1, 1, 2],
+            "rain": [None, None, 5.0],
+        }
+    )
+    result = monthly_rain(weather, 2001, 2001)
+    assert pd.isna(result.loc[1])
+    assert result.loc[2] == 5.0

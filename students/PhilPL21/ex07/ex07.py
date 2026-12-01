@@ -62,9 +62,8 @@ def hot_days(weather, threshold=30.0):
     A year with no such day has 0; a year without any max_temp isn't in the result.
     """
     known = weather.dropna(subset=["max_temp"])
-    return known.groupby("year")["max_temp"].apply(
-        lambda temperatures: (temperatures >= threshold).sum()
-    )
+    hot = known["max_temp"] >= threshold
+    return hot.groupby(known["year"]).sum()
 
 
 # ---------------------------------------------------------------- Part 2 (at home)
