@@ -34,9 +34,7 @@ def load_weather(path):
     Keep only the columns in COLUMNS, with our names; -999 (missing) becomes NaN. Add the
     columns `year` and `month`, as ints, worked out from `date` (an int such as 19470101).
     """
-    table = pd.read_csv(path, sep=";", skipinitialspace=True, na_values=[-999, "-999"])
-    # Header names are padded with spaces too; strip them to be safe.
-    table.columns = table.columns.str.strip()
+    table = pd.read_csv(path, sep=";", skipinitialspace=True, na_values=[-999])
     weather = table[list(COLUMNS)].rename(columns=COLUMNS)
     weather["year"] = (weather["date"] // 10000).astype(int)
     weather["month"] = (weather["date"] // 100 % 100).astype(int)
@@ -152,21 +150,29 @@ if __name__ == "__main__":
         weather, ["rainy", "humidity", "pressure", "clouds", "month"], [1, 2, 3, 5, 8, None]
     )
 
+    # Antwort 1: Anzahl Tage und Zeitraum
+    print(f"1: Anzahl der {len(weather)} Tage, {weather['year'].min()} bis {weather['year'].max()}")
+
+    # Antwort 2: Jahre, in denen max_temp fast immer fehlt, und mean_temp dort
+    print(f"2: max_temp fehlt fast immer in:\n{bad_years}")
+    print(f"   mean_temp fehlt dort an:\n{missing_per_year(weather, 'mean_temp')[bad_years.index]}")
+
+    # Antwort 3: Jahr(e) mit den meisten heißen Tagen
+    print(f"3: meiste heiße Tage: {hot[hot == hot.max()].to_dict()}")
+
+    # Antwort 4: Durchschnitt heißer Tage pro Jahr in zwei Zeiträumen
     print(
-        # Antwort 1: Anzahl Tage und Zeitraum
-        f"1: Anzahl der {len(weather)} Tage, {weather['year'].min()} bis {weather['year'].max()}",
-        # Antwort 2: Jahre, in denen max_temp fast immer fehlt, und mean_temp dort
-        f"2: max_temp fehlt fast immer in:\n{bad_years}\n"
-        f"   mean_temp fehlt dort an:\n{missing_per_year(weather, 'mean_temp')[bad_years.index]}",
-        # Antwort 3: Jahr(e) mit den meisten heißen Tagen
-        f"3: meiste heiße Tage: {hot[hot == hot.max()].to_dict()}",
-        # Antwort 4: Durchschnitt heißer Tage pro Jahr in zwei Zeiträumen
-        f"4: Ø 1951-1980: {hot.loc[1951:1980].mean():.1f}, Ø 1996-2025: {hot.loc[1996:2025].mean():.1f}",
-        # Antwort 5: nassester und trockenster Monat (1947-2025)
-        f"5: nassester Monat: {rain.idxmax()} ({rain.max():.1f} mm), "
-        f"trockenster: {rain.idxmin()} ({rain.min():.1f} mm)",
-        # Antwort 6: Baselines und Tabelle Tiefe / Train / Test
-        f"6: Baselines: {base}\n   Tiefe  Train  Test\n"
-        + "\n".join(f"   {str(d):>5}  {tr:.3f}  {te:.3f}" for d, tr, te in rows),
-        sep="\n",
+        f"4: Ø 1951-1980: {hot.loc[1951:1980].mean():.1f}, "
+        f"Ø 1996-2025: {hot.loc[1996:2025].mean():.1f}"
     )
+
+    # Antwort 5: nassester und trockenster Monat (1947-2025)
+    print(
+        f"5: nassester Monat: {rain.idxmax()} ({rain.max():.1f} mm), "
+        f"trockenster: {rain.idxmin()} ({rain.min():.1f} mm)"
+    )
+
+    # Antwort 6: Baselines und Tabelle Tiefe / Train / Test
+    print(f"6: Baselines: {base}\n   Tiefe  Train  Test")
+    for depth, train_score, test_score in rows:
+        print(f"   {str(depth):>5}  {train_score:.3f}  {test_score:.3f}")

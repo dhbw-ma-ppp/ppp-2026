@@ -149,3 +149,10 @@ def test_add_rainy_custom_threshold_and_boundary():
     weather = pd.DataFrame({"rain": [0.4, 0.5, 2.0]})
     result = add_rainy(weather, threshold=0.5)
     assert list(result["rainy"]) == [0, 1, 1]
+
+
+def test_hot_days_year_without_max_temp():
+    weather = pd.DataFrame(
+        {"year": [2000, 2000, 2001, 2001], "max_temp": [float("nan"), float("nan"), 31.0, 25.0]}
+    )
+    assert hot_days(weather).to_dict() == {2001: 1}
