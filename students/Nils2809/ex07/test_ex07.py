@@ -158,3 +158,8 @@ def test_monthly_rain_missing_month_in_one_year():
         1: 20.0,
         2: 20.0,
     }
+
+
+def test_missing_per_year_every_day_missing():
+    weather = pd.DataFrame({"year": [2000, 2000, 2000], "max_temp": [math.nan] * 3})
+    assert missing_per_year(weather, "max_temp").to_dict() == {2000: 3}

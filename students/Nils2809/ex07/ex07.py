@@ -139,7 +139,7 @@ def model_table(weather, features, depths):
         modell.fit(trainDaten, trainZiel)
         trainGenauigkeit = modell.score(trainDaten, trainZiel)
         testGenauigkeit = modell.score(testDaten, testZiel)
-        results.append((depth, trainGenauigkeit, testGenauigkeit))
+        results.append((depth, round(trainGenauigkeit, 4), round(testGenauigkeit, 4)))
     return results, baselines(test)
 
 
@@ -181,12 +181,12 @@ if __name__ == "__main__":
     print(
         "4:",
         "1951-1980 =",
-        heiß.loc[1951:1980].mean(),
+        (heiß.loc[1951:1980].mean()).round(2),
     )
     print(
         "   ",
         "1996-2025 =",
-        heiß.loc[1996:2025].mean(),
+        (heiß.loc[1996:2025].mean()).round(2),
     )
 
     # Answer 5
@@ -197,14 +197,14 @@ if __name__ == "__main__":
         "5: wettest month =",
         nass,
         "(",
-        regen[nass],
+        regen[nass].round(2),
         "mm )",
     )
     print(
         "driest month =",
         trocken,
         "(",
-        regen[trocken],
+        regen[trocken].round(2),
         "mm )",
     )
 
@@ -216,6 +216,8 @@ if __name__ == "__main__":
         [1, 2, 3, 5, None],
     )
     print("6:")
-    print("Baselines:", baseline)
+    print("Baselines:", {k: round(v, 3) for k, v in baseline.items()})
     print("Results:")
+    for depth, train_acc, test_acc in table:
+        print(f"Depth {depth}: Train = {train_acc:.2%}, Test = {test_acc:.2%}")
     print(table)
