@@ -147,3 +147,12 @@ def test_add_rainy_threshold():  # Überprüft, ob add_rainy() auch mit einem an
 def test_baselines_missing_values():  # Überprüft, ob baselines() Zeilen mit fehlenden Werten in rainy_tomorrow korrekt ignoriert.
     test = pd.DataFrame({"rainy": [0, 1, 1], "rainy_tomorrow": [0, 1, math.nan]})
     assert baselines(test) == {"never": 0.5, "same": 1.0}
+
+
+def test_add_rainy_missing_rain():  # Idee RetlawElias
+    weather = pd.DataFrame({"rain": [0.0, math.nan, 2.0]})
+
+    result = add_rainy(weather)
+
+    assert list(result["rainy"]) == [0, 0, 1]
+    assert list(result["rainy_tomorrow"][:2]) == [0, 1]
