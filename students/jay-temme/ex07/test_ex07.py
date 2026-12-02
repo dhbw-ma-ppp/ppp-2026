@@ -146,9 +146,9 @@ def test_missing_per_year_column_not_in_weather():
 
 
 def test_add_rainy_missing_rain():
-    weather = add_rainy(pd.DataFrame({"rain": [0, float("NaN"), 10]}))
-    assert list(weather["rainy"]) == [0, 0, 1]
-    assert list(weather["rainy_tomorrow"])[:2] == [0, 1]
+    weather = add_rainy(pd.DataFrame({"rain": [0, None, 10]}))
+    assert weather["rainy"].equals(pd.Series([0, None, 1]))
+    assert weather["rainy_tomorrow"].equals(pd.Series([None, 1, None]))
 
 
 def test_hot_days_threshold():

@@ -92,7 +92,7 @@ def add_rainy(weather: pd.DataFrame, threshold: int = 1.0) -> pd.DataFrame:
     `rainy_tomorrow`: the next row's `rainy`; NaN in the last row.
     """
     output = weather.copy()
-    output["rainy"] = (output["rain"] >= threshold).astype(float)
+    output["rainy"] = output["rain"].where(pd.isna, output["rain"] >= threshold).astype(float)
     output["rainy_tomorrow"] = output["rainy"].shift(-1)
     return output
 
@@ -136,8 +136,8 @@ def model_table(
     """
     results = []
     train, test = split_by_year(weather.loc[weather["year"] >= 1947], 2015)
-    train = train.loc[train[features + ["rainy_tomorrow"]].notna().any(axis=1)]
-    test = test.loc[test[features + ["rainy_tomorrow"]].notna().any(axis=1)]
+    train = train.loc[train[features + ["rainy_tomorrow"]].notna().all(axis=1)]
+    test = test.loc[test[features + ["rainy_tomorrow"]].notna().all(axis=1)]
     for depth in depths:
         tree = DecisionTreeClassifier(max_depth=depth, random_state=1)
         tree.fit(train[features], train["rainy_tomorrow"])
@@ -203,6 +203,7 @@ if __name__ == "__main__":
     plot_hot_days(weather, Path(__file__).parent / "hot_days.png")
 
     rainy_df = add_rainy(weather)
+    print(rainy_df)
     features = ["rain", "clouds", "humidity"]
     rows, base = model_table(
         rainy_df,
