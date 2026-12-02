@@ -151,6 +151,12 @@ def test_baselines_perfect_same():
     }
 
 
+def test_add_rainy_missing_rain():
+    weather = pd.DataFrame({"rain": [0.0, float("nan"), 2.0]})
+    result = add_rainy(weather)
+    assert pd.isna(result.loc[1, "rainy"])
+
+
 @needs_data
 def test_model_table():
     rows, base = model_table(load_weather(DATA_FILE), ["rainy", "humidity"], [1, None])

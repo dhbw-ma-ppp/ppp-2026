@@ -94,7 +94,12 @@ def add_rainy(weather, threshold=1.0):
     """
     result = weather.copy()
 
-    result["rainy"] = (result["rain"] >= threshold).astype(int)
+    def classify_rain(rain):
+        if pd.isna(rain):
+            return float("nan")
+        return 1 if rain >= threshold else 0
+
+    result["rainy"] = result["rain"].apply(classify_rain)
 
     result["rainy_tomorrow"] = result["rainy"].shift(-1)
 
