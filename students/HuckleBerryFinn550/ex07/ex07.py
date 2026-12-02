@@ -37,20 +37,9 @@ def load_weather(path):
 
     df = pd.read_csv(path, sep=";", na_values=[-999])
     df.columns = df.columns.str.strip()
-    df = df.rename(
-        columns={
-            "MESS_DATUM": "date",
-            "TMK": "mean_temp",
-            "TXK": "max_temp",
-            "TNK": "min_temp",
-            "RSK": "rain",
-            "SDK": "sunshine",
-            "NM": "clouds",
-            "UPM": "humidity",
-            "PM": "pressure",
-        }
-    )
+    df = df.rename(columns=COLUMNS)
     df = df[list(COLUMNS.values())]
+
     # // to cut off right side
     # % to cut off left side
     df["year"] = df["date"] // 10000

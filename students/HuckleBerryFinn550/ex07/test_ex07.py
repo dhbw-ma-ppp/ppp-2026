@@ -146,3 +146,8 @@ def test_baselines_ignores_the_last_row():
 def test_add_rainy_other_threshold():
     weather = pd.DataFrame({"rain": [0.4, 0.2, 0.6]})
     assert list(add_rainy(weather, threshold=0.2)["rainy"]) == [1, 1, 1]
+
+
+def test_hot_days_nan_and_threshold():
+    weather = pd.DataFrame({"year": [2000, 2000, 2000], "max_temp": [float("nan"), 30.0, 25.0]})
+    assert hot_days(weather).to_dict() == {2000: 1}
