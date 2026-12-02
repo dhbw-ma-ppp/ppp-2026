@@ -150,3 +150,8 @@ def test_split_by_year_not_contained():
     weather = pd.DataFrame({"year": [2014, 2015, 2015, 2016, 2020]})
     with pytest.raises(ValueError):
         train, test = split_by_year(weather, 2022)
+
+
+def test_missing_per_year_column_doesnt_exit():
+    with pytest.raises(ValueError):
+        missing_per_year(pd.DataFrame({"year": [0]}), "rain")

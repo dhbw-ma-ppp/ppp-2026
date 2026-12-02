@@ -51,6 +51,9 @@ def load_weather(path):
 
 def missing_per_year(weather, column):
     """For every year in `weather`: on how many days `column` is missing (NaN)."""
+    if column not in weather:
+        raise ValueError(f"{column} is not in weather.")
+
     return weather[column].isna().groupby(weather["year"]).sum()
 
 
@@ -59,7 +62,7 @@ def hot_days(weather, threshold=30.0):
 
     A year with no such day has 0; a year without any max_temp isn't in the result.
     """
-    known = weather[~weather["max_temp"].isna()]
+    known = weather[weather["max_temp"].notna()]
     result = (known["max_temp"] >= threshold).groupby(known["year"]).sum()
     return result
 
@@ -97,15 +100,16 @@ def add_rainy(weather, threshold=1.0):
     """
     result = weather.copy()
 
-    result["rainy"] = result["rain"].apply(lambda rain: 1 if rain >= threshold else 0)
+    result["rainy"] = (result["rain"] >= threshold).astype(int)
+
     result["rainy_tomorrow"] = result["rainy"].shift(-1)
     return result
 
 
 def split_by_year(weather, last_train_year):
     """Rows up to and including last_train_year, and the rows after it."""
-    if last_train_year not in weather["year"].values:
-        raise ValueError(f"{last_train_year} is not in weather.")
+    if last_train_year >= weather["year"].max():
+        raise ValueError(f"{last_train_year} is to big for weather.")
 
     train = weather[weather["year"] <= last_train_year]
     test = weather[weather["year"] > last_train_year]
@@ -121,8 +125,8 @@ def baselines(test):
         return {"never": 0, "same": 0}
 
     known = test[~test["rainy_tomorrow"].isna()]
-    never = (known["rainy_tomorrow"] == 0).sum() / len(test)
-    same = (known["rainy_tomorrow"] == known["rainy"]).sum() / len(test)
+    never = (known["rainy_tomorrow"] == 0).sum() / len(known)
+    same = (known["rainy_tomorrow"] == known["rainy"]).sum() / len(known)
 
     result = {"never": never, "same": same}
     return result
