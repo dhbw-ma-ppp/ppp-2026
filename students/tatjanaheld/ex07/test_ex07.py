@@ -149,3 +149,14 @@ def test_split_by_year_empty_test():
     train, test = split_by_year(weather, 2015)
     assert len(train) == 3
     assert len(test) == 0
+
+
+def test_hot_days_unknown_year():
+    weather = pd.DataFrame(
+        {
+            "year": [2000, 2000, 2001, 2001],
+            "max_temp": [float("nan"), float("nan"), 20.0, 35.0],
+        }
+    )
+    result = hot_days(weather)
+    assert result.to_dict() == {2001: 1}
