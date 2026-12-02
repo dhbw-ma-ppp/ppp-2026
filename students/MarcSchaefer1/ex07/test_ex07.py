@@ -154,3 +154,13 @@ def test_add_rainy_threshold():
     weather = pd.DataFrame({"rain": [0.5, 1.0, 1.5, 0.0]})
     result = add_rainy(weather, threshold=1.0)
     assert list(result["rainy"]) == [0, 1, 1, 0]
+
+
+def test_baselines_without_tomorrow_are_ignored():
+    test = pd.DataFrame(
+        {
+            "rainy": [0, 1, 1, 0, 1],
+            "rainy_tomorrow": [1, 1, 0, 0, float("nan")],
+        }
+    )
+    assert baselines(test) == {"never": 0.5, "same": 0.5}
