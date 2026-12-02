@@ -146,3 +146,8 @@ def test_missing_month_rain():
 def test_baselines_ignore_unknown_tomorrow():
     test = pd.DataFrame({"rainy": [1, 0, 1], "rainy_tomorrow": [1, 0, None]})
     assert baselines(test) == {"never": 0.5, "same": 1.0}
+
+
+def test_add_rainy_nan_rain():
+    weather = add_rainy(pd.DataFrame({"rain": [math.nan]}))
+    assert list(weather["rainy"].dropna()) == []

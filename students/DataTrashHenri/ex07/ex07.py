@@ -88,7 +88,7 @@ def add_rainy(weather, threshold=1.0):
     `rainy_tomorrow`: the next row's `rainy`; NaN in the last row.
     """
     result = weather.copy()
-    result["rainy"] = (result["rain"] >= threshold).astype(int)
+    result["rainy"] = (result["rain"] >= threshold).astype(float).where(result["rain"].notna())
     result["rainy_tomorrow"] = result["rainy"].shift(-1)
     return result
 
