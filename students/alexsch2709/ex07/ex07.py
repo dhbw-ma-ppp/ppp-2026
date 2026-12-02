@@ -176,11 +176,13 @@ if __name__ == "__main__":
     missing_max = missing_per_year(weather, "max_temp")
     missing_mean = missing_per_year(weather, "mean_temp")
 
+    years_missing = missing_max[missing_max > 360]
+
     print("Years with the most missing max_temp values:")
-    print(missing_max.sort_values(ascending=False).head(10))
+    print(years_missing)
 
     print("\nMissing mean_temp values in the same years:")
-    print(missing_mean.loc[missing_max.sort_values(ascending=False).head(10).index])
+    print(missing_mean.loc[years_missing.index])
 
     # Answer 3
     print("\nAnswer 3")
