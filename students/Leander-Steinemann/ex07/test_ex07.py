@@ -159,3 +159,14 @@ def test_monthly_rain_missing_month_in_one_year():
     )
     result = monthly_rain(weather, 2001, 2002)
     assert result.to_dict() == {1: 5.0, 2: 8.0}
+
+
+def test_basline_never():
+    test = pd.DataFrame(
+        {
+            "rainy": [0, 0, 0, 1],
+            "rainy_tomorrow": [1, 1, 0, 1],
+        }
+    )
+    never = baselines(test)["never"]
+    assert never == 0.25

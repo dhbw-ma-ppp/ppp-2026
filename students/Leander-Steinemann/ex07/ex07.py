@@ -76,7 +76,7 @@ def hot_days(weather, threshold=30.0):
 def monthly_rain(weather, first_year, last_year):
     """The average total rain of each month (1 to 12), over the years first_year..last_year."""
     weather_time_range = weather[(weather["year"] >= first_year) & (weather["year"] <= last_year)]
-    a = weather_time_range.groupby(["year", "month"])["rain"].sum()
+    a = weather_time_range.groupby(["year", "month"])["rain"].sum(min_count=1)
     mean_rain_per_month = a.groupby(level="month").mean()
     return mean_rain_per_month
 
@@ -120,7 +120,7 @@ def baselines(test):
     Return a dict: "never": it never rains tomorrow; "same": tomorrow is like today.
     """
     accuracy = {}
-    never = test["rainy"] == 0
+    never = test["rainy_tomorrow"] == 0
     never_accuracy = never.mean()
     same = test["rainy"] == test["rainy_tomorrow"]
     same_accuracy = same.mean()
