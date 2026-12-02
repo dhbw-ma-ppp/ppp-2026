@@ -195,3 +195,19 @@ def test_add_rainy_custom_threshold():
     assert list(result["rainy"]) == [0, 0, 1]
     assert list(result["rainy_tomorrow"][:2]) == [0, 1]
     assert math.isnan(result["rainy_tomorrow"][2])
+
+
+# --- TEST 3 --- (Review)
+
+
+def test_monthly_rain_no_measurement():
+    weather = pd.DataFrame(
+        {
+            "year": [2001, 2001, 2002, 2002],
+            "month": [1, 1, 1, 1],
+            "rain": [None, None, 4.0, 6.0],
+        }
+    )
+
+    result = monthly_rain(weather, 2001, 2002)
+    assert result.loc[1] == 10.0

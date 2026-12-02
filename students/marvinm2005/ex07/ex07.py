@@ -41,11 +41,10 @@ def load_weather(path):
         sep=";",
         skipinitialspace=True,
         na_values=[-999],
-    )
+        usecols=list(COLUMNS),
+    )[list(COLUMNS)]
     # print(list(COLUMNS))
-    weather = weather[list(COLUMNS)]  # select all cols with already existing dict
     weather = weather.rename(columns=COLUMNS)  # renaming columns
-
     weather["year"] = weather["date"] // 10000  # all cols: AAAABBCC --> AAAA
     weather["month"] = (weather["date"] // 100) % 100
     return weather
@@ -83,7 +82,7 @@ def monthly_rain(weather, first_year, last_year):
         (weather["year"] >= first_year) & (weather["year"] <= last_year)
     ]  # select rows with correct years
     grouped = wanted.groupby(["year", "month"])  # we want year-month combinations
-    monthly_totals = grouped["rain"].sum()  # total rain for a month
+    monthly_totals = grouped["rain"].sum(min_count=1)  # total rain for a month
     grouped_months = monthly_totals.groupby("month")
     monthly_averages = grouped_months.mean()  # calculate avg for certain month (of different years)
     return monthly_averages
