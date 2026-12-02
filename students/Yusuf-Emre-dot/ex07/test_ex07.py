@@ -156,3 +156,10 @@ def test_model_better_baseline():
     a.sort(key=lambda zwei: zwei[2])
     best = a[-1][2]
     assert best > base["never"] and best > base["same"]
+
+
+def test_split_by_year_all_training():
+    weather = pd.DataFrame({"year": [2000, 2001, 2002]})
+    train, test = split_by_year(weather, 2010)
+    assert len(train) == 3
+    assert len(test) == 0

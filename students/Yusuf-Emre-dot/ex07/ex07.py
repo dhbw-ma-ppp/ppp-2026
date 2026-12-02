@@ -91,6 +91,9 @@ def plot_hot_days(weather, path):
     a = hot_days(weather).to_dict()
     fig, ax = plt.subplots()
     ax.bar(a.keys(), a.values())
+    plt.title("Hot days per year")
+    plt.xlabel("Year")
+    plt.ylabel("Number of hot days (>=30°C)")
     fig.savefig(path)
 
 
