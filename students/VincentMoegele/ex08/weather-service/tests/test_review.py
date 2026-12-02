@@ -34,7 +34,6 @@ def test_records_request():
     assert data["coldest_day"]["min_temperature"] == -24.1
     assert data["wettest_day"]["date"] == "1972-07-21"
     assert data["wettest_day"]["precipitation"] == 103.1
-    
 
 
 @pytest.mark.xfail(strict=True, reason="year 1938: Code 500 (Internal Server Error)")
