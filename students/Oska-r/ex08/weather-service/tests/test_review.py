@@ -26,6 +26,11 @@ def test_day_values_match_the_file():
     assert data["sunshine"] == 0.1
 
 
-@pytest.mark.xfail(strict=True, reason="example of the pattern: replace it with a real problem")
-def test_example_of_a_known_problem():
-    assert client.get("/").json()["message"] == "something the app does not say"
+@pytest.mark.xfail(strict=True, reason="compare crashes when SDK is all -999 in one year")
+def test_compare_with_missing_column():
+    assert client.get("/compare?year1=1791&year2=2025").status_code == 200
+
+
+@pytest.mark.xfail(strict=True, reason="get_day accepts wrongly formatted strings")
+def test():
+    assert client.get("/day?1781-1-1").status_code == 400  # Bad Request
