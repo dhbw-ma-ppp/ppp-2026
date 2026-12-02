@@ -151,3 +151,13 @@ def test_add_rainy_custom_threshold():
     assert list(result["rainy"]) == [0, 0, 1, 1]
     assert list(result["rainy_tomorrow"][:3]) == [0, 1, 1]
     assert math.isnan(result["rainy_tomorrow"][3])
+
+
+def test_hot_days_with_None():
+    weather = pd.DataFrame(
+        {
+            "year": [2000, 2001],
+            "max_temp": [None, 35.0],
+        }
+    )
+    assert hot_days(weather).to_dict() == {2001: 1}

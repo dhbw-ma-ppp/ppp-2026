@@ -34,17 +34,12 @@ def load_weather(path):
     Keep only the columns in COLUMNS, with our names; -999 (missing) becomes NaN. Add the
     columns `year` and `month`, as ints, worked out from `date` (an int such as 19470101).
     """
-    # weather_not_renamed = pd.read_csv(filepath_or_buffer = path ,sep = ";" , skipinitialspace = True ,
-    #                                  usecols = list(COLUMNS),
-    #                                  na_values = [-999])
-    # weather = weather_not_renamed.rename(columns= COLUMNS)
     weather = pd.read_csv(
         filepath_or_buffer=path,
         sep=";",
         skipinitialspace=True,
-        # usecols=list(COLUMNS),
         na_values=[-999],
-    )  # .rename(columns= COLUMNS)
+    )
     weather = weather[list(COLUMNS)].rename(columns=COLUMNS)
     weather["year"] = weather["date"] // 10000
     weather["month"] = weather["date"] % 10000 // 100
@@ -58,7 +53,6 @@ def missing_per_year(weather, column):
     return weather[column].isna().groupby(weather["year"]).sum()
 
 
-# print(missing_per_year(load_weather(SAMPLE_FILE), COLUMNS))
 def hot_days(weather, threshold=30.0):
     """For every year with at least one known max_temp: how many days reached `threshold`.
 
