@@ -1,6 +1,6 @@
 from fastapi.testclient import TestClient
 from weather_service.app import app
-import pytest
+
 client = TestClient(app)
 
 
@@ -136,5 +136,3 @@ def test_hot_days_count():
     data = response.json()
     assert data["hot_days"] >= 0
     assert isinstance(data["hot_days"], int)
-
-

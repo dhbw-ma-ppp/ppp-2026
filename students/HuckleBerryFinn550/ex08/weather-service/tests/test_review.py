@@ -1,4 +1,4 @@
-"""Your tests for the AI's weather service. The AI's own tests are in test_app.py.
+"""Youapp_module=None AI's weather service. The AI's own tests are in test_app.py.
 
 Two kinds of tests belong here:
 
@@ -9,9 +9,11 @@ Two kinds of tests belong here:
    and you remove the marker.
 """
 
+import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
 from weather_service.app import app
+import weather_service.app as app_module
 
 client = TestClient(app)
 
@@ -26,11 +28,23 @@ def test_day_values_match_the_file():
     assert data["sunshine"] == 0.1
 
 
-@pytest.mark.xfail(strict=True, reason="example of the pattern: replace it with a real problem")
-def test_example_of_a_known_problem():
-    assert client.get("/").json()["message"] == "something the app does not say"
-
-@pytest.mark.xfail(strict=True, reason="input years are not validated and there's no error handling")
-def test_invalid_year():
-    with pytest.raises(ValueError):
-       assert client.get("/year/{-1}") == 0
+@pytest.mark.xfail(
+    strict=True, reason="input years are not validated and there's no error handling"
+)
+def test_nanValue_sum(monkeypatch):
+    fake_data = pd.DataFrame(
+        {
+            "date": pd.to_datetime(["2020-01-01", "2020-01-02", "2020-01-03"]),
+            "year": [2020, 2020, 2020],
+            "TMK": [10.0, 11.0, 12.0],
+            "TXK": [15.0, 16.0, 17.0],
+            "TNK": [5.0, 6.0, 7.0],
+            "RSK": [None, None, None],  
+            "SDK": [1.0, 2.0, 3.0],
+        }
+    )
+    # monkeypatch replaces original data with fake_data
+    # after test usual data is used again
+    monkeypatch.setattr(app_module, "df", fake_data)
+    data = client.get("/year/2020").json()
+    assert data["total_precipitation"] is None
