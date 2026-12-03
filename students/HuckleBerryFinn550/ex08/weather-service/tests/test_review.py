@@ -39,7 +39,7 @@ def test_nanValue_sum(monkeypatch):
             "TMK": [10.0, 11.0, 12.0],
             "TXK": [15.0, 16.0, 17.0],
             "TNK": [5.0, 6.0, 7.0],
-            "RSK": [None, None, None],  
+            "RSK": [None, None, None],
             "SDK": [1.0, 2.0, 3.0],
         }
     )
