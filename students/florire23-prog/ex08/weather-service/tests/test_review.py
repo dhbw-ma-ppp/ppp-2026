@@ -41,10 +41,13 @@ def test_year_without_sunshine():
 
 @pytest.mark.xfail(strict=True, reason="Die Wetterrekorde stimmen nicht mit dem Datensatz überein")
 def test_records_request():
-    data = client.get("/Wetterrekord").json()
+    data = client.get("/records").json()
+    # ----------------------------------------------------#
     assert data["hottest_day"]["date"] == "2015-08-07"
     assert data["hottest_day"]["max_temperature"] == 39.8
+    # ----------------------------------------------------#
     assert data["coldest_day"]["date"] == "1783-12-31"
     assert data["coldest_day"]["min_temperature"] == -24.1
+    # ----------------------------------------------------#
     assert data["wettest_day"]["date"] == "1972-07-21"
     assert data["wettest_day"]["precipitation"] == 103.1
